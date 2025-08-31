@@ -1,6 +1,7 @@
 const cursor = require('./cursor');
 const { color } = require('./color');
-const { execSync } = require('child_process');
+const Aplay = require('node-aplay');
+//const { execSync } = require('child_process');
 
 process.stdin.setRawMode(true);
 process.stdin.resume();
@@ -260,10 +261,14 @@ const enemyMissiles = [];
 
 // --- Shoot helpers ---
 function shootPlayer(x, y) {
-  if (playerMissiles.length < 2) playerMissiles.push(new PlayerMissile(x, y));
+  if (playerMissiles.length < 2) {
+    playerMissiles.push(new PlayerMissile(x, y));
+    new Aplay('./shoot.wav').play();
+  }
 }
 function shootEnemy(x, y) {
   enemyMissiles.push(new EnemyMissile(x, y));
+  new Aplay('./hit.wav').play();
 }
 
 // --- Update missiles ---
@@ -362,7 +367,9 @@ setInterval(() => {
       }
     }
     enemies[i].forEach((e) => {
-      if (e.alive && Math.random() < pts * 0.0005) shootEnemy(e.x, e.y + 1);
+      if (e.alive && Math.random() < pts * 0.0005) {
+        shootEnemy(e.x, e.y + 1);
+      }
     });
   }
 }, 200);
@@ -378,6 +385,7 @@ function checkCollisions() {
         if (e.alive && m.x >= e.x - e.offx && m.x <= e.x + e.offx && m.y >= e.y - e.offy && m.y <= e.y + e.offy) {
           drawChar(m.x, m.y, ' ');
           playerMissiles.splice(i, 1);
+          new Aplay('./explosion.wav').play();
           hits += e.hit();
           pts += 5 - r; // Increase score based on enemy type
           if (hits >= 40) {
@@ -385,7 +393,7 @@ function checkCollisions() {
             console.log('GAME CLEAR!!');
             console.timeEnd('game');
             cursor.show();
-            execSync('xset r 65');
+            //execSync('xset r 65');
             process.exit();
           }
           break;
@@ -400,28 +408,29 @@ function checkCollisions() {
     if (m.x >= player.x - player.offx && m.x <= player.x + player.offx && m.y >= player.y - player.offy && m.y <= player.y + player.offy) {
       // drawChar(m.x, m.y, ' ');
       // drawChar(player.x - player.offx, player.y - player.offy, erase3x5);
+      new Aplay('./explosion.wav').play();
       cursor.moveTo(0, maxY + 1);
       console.log('GAME OVER', pts, 'points');
       cursor.show();
-      execSync('xset r 65');
+      //execSync('xset r 65');
       process.exit();
     }
   }
 }
 
 // --- Player input ---
-execSync('xset -r 65'); // disable space repeat
+//execSync('xset -r 65'); // disable space repeat
 let spacePressed = false;
 process.stdin.on('data', (key) => {
   drawChar(player.x - player.offx, player.y - player.offy, erase3x5);
-  if (key === '\x03') {
+  if (key == '\x03') {
     cursor.show();
-    execSync('xset r 65');
+    //execSync('xset r 65');
     process.exit();
   }
-  if (key === '\x1B[C' && player.x + player.offx < maxX) player.x++;
-  else if (key === '\x1B[D' && player.x - player.offx > 0) player.x--;
-  if (key === ' ' && !spacePressed) {
+  if (key == '\x1B[C' && player.x + player.offx < maxX) player.x++;
+  else if (key == '\x1B[D' && player.x - player.offx > 0) player.x--;
+  if (key == ' ' && !spacePressed) {
     shootPlayer(player.x, player.y - 2);
     spacePressed = true;
   }
