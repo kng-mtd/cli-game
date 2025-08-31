@@ -1,0 +1,153 @@
+font ubuntu mono
+
+horizotally symmetric
+8 
+A H I M O T U V W X Y
+m n o u v w x
+~ ! # ^ * - _ = + | : ' " .
+
+symmetric pair
+bd 
+() [] {} /\\ <>
+
+vertically symmetric
+H I O X o # * - = + :
+
+vertically pair
+M b m n '
+W p w u .
+
+
+
+https://galaga.com/
+https://greendeepforest.com/?p=1086
+
+
+erase3x5
+`
+     
+     
+     `
+
+erase3x3
+`
+   
+   
+   `
+
+erase2x3
+`
+   
+   `
+
+
+missile
+max 2 in each time
+`
+!
+`
+enemy missile
+`
+Y
+`
+
+fighter
+`
+  A  
+ |o| 
+H/V\\H`
+
+boss
+`
+ o-o  
+/MWM\\
+\\\\ //`
+
+`
+U   U
+\\WMW/
+ oAo  `
+
+goei 2x3
+`
+!o!
+[V]
+`
+`
+\\A/
+ioi
+`
+
+goei 3x3
+`
+oAo
+( )
+=-= `
+
+`
+U-U
+\\ /
+oVo`
+
+
+zako 2x3
+`
+oio
+/U\\
+`
+
+`
+\\A/
+o!o
+`
+
+zako 3x3
+`
+oio
+| |
+/V\\`
+`
+|W|
+\\ /
+o!o`
+
+tracter beam
+[
+`
+   ~
+   ~
+   ~`
+,
+`
+   ~
+   ~
+   ~ 
+  ~~~
+  ~~~
+  ~~~`
+,
+`
+   ~
+   ~
+   ~ 
+  ~~~
+  ~~~
+  ~~~
+ ~~~~~
+ ~~~~~
+ ~~~~~`
+,
+`
+   ~
+   ~
+   ~ 
+  ~~~
+  ~~~
+  ~~~
+ ~~~~~
+ ~~~~~
+ ~~~~~
+~~~~~~~
+~~~~~~~
+~~~~~~~`
+]
