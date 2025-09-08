@@ -8,21 +8,42 @@ process.stdin.setEncoding('utf8');
 cursor.clear();
 cursor.hide();
 
-// --- Game area ---
-const maxX = 80;
-const maxY = 30;
-const y0 = 30;
-
 // --- Sprites ---
-const fighter = cursor.toAnsiGrid(`
-  A  
- |o| 
-!/V\\!`);
+const right1 = cursor.toAnsiGrid(`
+o/
+(-`);
 
-const erase3x5 = cursor.toAnsiGrid(`
-     
-     
-     `);
+const right2 = cursor.toAnsiGrid(`
+o_
+(~`);
+
+const left1 = cursor.toAnsiGrid(`
+\\o
+-)`);
+
+const left2 = cursor.toAnsiGrid(`
+_o
+~)`);
+
+const up1 = cursor.toAnsiGrid(`
+\\/
+oo`);
+
+const up2 = cursor.toAnsiGrid(`
+()
+oo`);
+
+const down1 = cursor.toAnsiGrid(`
+oo
+/\\`);
+
+const down2 = cursor.toAnsiGrid(`
+oo
+()`);
+
+const erase2x2 = cursor.toAnsiGrid(`
+  
+  `);
 
 // --- Drawing helper ---
 function drawChar(x, y, char, col = 'white') {
@@ -31,76 +52,22 @@ function drawChar(x, y, char, col = 'white') {
 }
 
 // --- Player ---
-let player = { x: maxX >> 1, y: y0, chr: fighter, offx: 2, offy: 1 };
-drawChar(player.x - player.offx, player.y - player.offy, player.chr);
-
-// --- Missile class ---
-class Missile {
-  constructor(x, y, char = '!') {
-    this.x = x;
-    this.y = y;
-    this.char = char;
-  }
-
-  update() {
-    // erase previous position
-    drawChar(this.x, this.y, ' ');
-    // move up
-    this.y--;
-    // draw if still on screen
-    if (this.y >= 0) drawChar(this.x, this.y, this.char, 'red');
-  }
-  isOffScreen() {
-    return this.y < 0;
-  }
-}
-
-// --- Missiles array ---
-const missiles = [];
-
-function shoot(x, y) {
-  missiles.push(new Missile(x, y));
-}
-
-// --- Update all missiles ---
-function updateMissiles() {
-  for (let i = missiles.length - 1; i >= 0; i--) {
-    const m = missiles[i];
-    m.update();
-    if (m.isOffScreen()) missiles.splice(i, 1);
-  }
-}
-
-// --- Player input ---
-execSync('xset -r 65'); // Disable space repeat
-let spacePressed = false;
+let player = { x: 0, y: 0, chr: right1 };
+drawChar(player.x, player.y, player.chr);
 
 process.stdin.on('data', (key) => {
-  drawChar(player.x - player.offx, player.y - player.offy, erase3x5);
+  drawChar(player.x, player.y, erase2x2);
 
   if (key === '\x03') {
     cursor.show();
-    execSync('xset r 65'); // Restore repeat
     process.exit();
   }
 
-  // Left / Right
-  if (key == '\x1B[C') player.x += player.x + player.offx < maxX;
-  else if (key == '\x1B[D') player.x -= player.x - player.offx > 0;
+  // Left / Right/ Up / Down
+  if (key == '\x1B[C') player.x += 1;
+  else if (key == '\x1B[D') player.x -= 1;
+  else if (key == '\x1B[A') player.y -= 1;
+  else if (key == '\x1B[B') player.y += 1;
 
-  // Space = shoot
-  if (key == ' ' && !spacePressed) {
-    shoot(player.x, player.y - 2);
-    spacePressed = true;
-  }
-
-  drawChar(player.x - player.offx, player.y - player.offy, player.chr);
+  drawChar(player.x, player.y, player.chr);
 });
-
-// Space cooldown
-setInterval(() => {
-  spacePressed = false;
-}, 200);
-
-// Missile update loop
-setInterval(updateMissiles, 100);
